@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#641334">
+<title>Deutsch Zahlen | Learn German Numbers</title>
+<style>
+:root {
+  color-scheme: light;
+  --wine: #8f1d4e;
+  --wine-dark: #641334;
+  --pink: #fff0f5;
+  --ink: #282333;
+  --muted: #625d68;
+  --line: #eadde4;
+  --green: #177b55;
+  --red: #a51d35;
+  --surface: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #faf7f9;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+header {
+  padding: clamp(28px, 7vw, 52px) 18px;
+  color: white;
+  text-align: center;
+  background: linear-gradient(120deg, var(--wine-dark), #a72c60);
+}
+header h1 { margin: 0; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.15; }
+header p { max-width: 580px; margin: 12px auto 0; color: #ffe6ef; }
+main { width: min(980px, 100%); margin: 24px auto; padding: 0 16px; }
+.panel {
+  margin: 16px 0;
+  padding: clamp(16px, 4vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 5px 18px #3110200a;
+}
+h2 { margin: 0 0 8px; color: var(--wine); font-size: clamp(1.25rem, 4vw, 1.55rem); }
+.hint { margin: 6px 0 16px; color: var(--muted); }
+.tip {
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  background: var(--pink);
+  border-left: 4px solid var(--wine);
+  border-radius: 8px;
+}
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.field { display: grid; flex: 1 1 160px; gap: 5px; }
+label { font-weight: 650; }
+button, select, input {
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+button { cursor: pointer; color: white; background: var(--wine); border-color: var(--wine); font-weight: 700; }
+button:hover { background: var(--wine-dark); }
+button.secondary { color: var(--wine); background: var(--pink); border-color: var(--line); }
+button.secondary:hover { background: #ffe2ed; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #d88cad;
+  outline-offset: 2px;
+}
+button:disabled { cursor: default; opacity: .7; }
+select, input { width: 100%; color: var(--ink); background: white; }
+.controls > button { flex: 0 0 auto; }
+.status { min-height: 1.5em; margin: 12px 0; color: var(--muted); font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+.number-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.number-card .num { color: var(--wine); font-size: 1.35rem; font-weight: 800; }
+.number-card .word { overflow-wrap: anywhere; font-weight: 700; }
+.number-card small { color: var(--muted); }
+.speak { width: 100%; margin-top: 6px; }
+#result {
+  display: none;
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--pink);
+  border-radius: 12px;
+}
+#result strong { display: block; color: var(--wine); font-size: 1.4rem; overflow-wrap: anywhere; }
+.quiz-q { margin: 14px 0; font-size: 1.2rem; font-weight: 750; }
+.quiz-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.score { color: var(--muted); font-weight: 650; }
+.course-progress { margin: 14px 0; padding: 14px; background: var(--pink); border-radius: 12px; }
+.progress-track { height: 10px; margin-top: 8px; overflow: hidden; background: white; border-radius: 99px; }
+.progress-bar { width: 0; height: 100%; background: var(--wine); border-radius: inherit; transition: width .2s ease; }
+.level-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin: 14px 0; }
+.level-button { display: flex; min-height: 60px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 9px 12px; color: var(--ink); background: white; border: 1px solid var(--line); text-align: left; }
+.level-button[aria-current="step"] { color: var(--wine); background: var(--pink); border-color: var(--wine); }
+.level-button:disabled { opacity: .58; }
+.level-button small { color: var(--muted); font-weight: 500; }
+.round-status { color: var(--muted); font-weight: 650; }
+.custom-number { font-variant-numeric: tabular-nums; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.options button {
+  min-width: 0;
+  color: var(--ink);
+  background: white;
+  border-color: var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.options button:hover:not(:disabled) { background: var(--pink); }
+.feedback { min-height: 1.6em; margin: 12px 0; font-weight: 700; }
+footer { padding: 22px 16px; color: var(--muted); text-align: center; }
+@media (max-width: 520px) {
+  main { margin: 16px auto; padding: 0 12px; }
+  .panel { margin: 12px 0; }
+  .controls { align-items: stretch; }
+  .field { flex-basis: 100%; }
+  .controls > button { flex: 1 1 130px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .number-card { padding: 10px; }
+  .options { grid-template-columns: 1fr; }
+}
+@media (max-width: 340px) {
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .15s ease; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🇩🇪 Deutsch Zahlen</h1>
+  <p>Learn German numbers step by step, from the basics to millions. Complete each short quiz to unlock the next level.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="learn-title">
+    <h2 id="learn-title">Your learning path</h2>
+    <p class="hint">Choose an unlocked level, study its examples, then answer at least 4 out of 5 questions to unlock the next one.</p>
+    <div class="course-progress" aria-live="polite">
+      <strong id="progressSummary">Level 1 of 6</strong>
+      <div class="progress-track" role="progressbar" id="progressBar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <div class="progress-bar" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="level-list" id="levelList" aria-label="Course levels"></div>
+    <h3 id="levelTitle">Level 1: First numbers</h3>
+    <p class="hint" id="levelTip"></p>
+    <div class="controls">
+      <div class="field">
+        <label for="speed">Listening speed</label>
+        <select id="speed"><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1">Fast</option></select>
+      </div>
+      <button class="secondary" id="stop" type="button">Stop audio</button>
+    </div>
+    <p class="status" id="voiceStatus" aria-live="polite"></p>
+    <div class="grid" id="numberGrid" aria-label="Examples for this level"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="custom-title">
+    <h2 id="custom-title">Explore any number (0–999,999,999)</h2>
+    <p class="hint">Type a number and hear how to say it in German.</p>
+    <div class="controls">
+      <div class="field">
+        <label for="customNumber">Your number</label>
+        <input id="customNumber" type="number" min="0" max="999999999" step="1" value="27000" inputmode="numeric">
+      </div>
+      <button id="hearCustom" type="button">Show and listen</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="quiz-title">
+    <h2 id="quiz-title">Level challenge</h2>
+    <p class="hint">Choose the German word for each number. Get 4 of 5 right to pass.</p>
+    <div class="quiz-tools">
+      <div class="quiz-q" id="question">What is 7 in German?</div>
+      <div class="round-status" id="roundStatus" aria-live="polite">Question 1 of 5 · 0 correct</div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="secondary" id="next" type="button">Next question</button>
+  </section>
+</main>
+<footer>Viel Erfolg! — Good luck learning German.</footer>
+<script>
+const ones = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"];
+const teens = ["zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"];
+const tens = {20: "zwanzig", 30: "dreißig", 40: "vierzig", 50: "fünfzig", 60: "sechzig", 70: "siebzig", 80: "achtzig", 90: "neunzig"};
+const levels = [
+  {title: "First numbers", range: "0–20", min: 0, max: 20, examples: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], tip: "Learn 0–12 first; after that, many numbers use a clear teen pattern."},
+  {title: "Tens and units", range: "21–100", min: 21, max: 100, examples: [21, 22, 30, 34, 40, 47, 50, 57, 68, 70, 82, 99, 100], tip: "German puts the ones before the tens: 34 is vierunddreißig (“four and thirty”)."},
+  {title: "Hundreds", range: "101–999", min: 101, max: 999, examples: [100, 101, 110, 125, 200, 348, 500, 721, 999], tip: "Say the hundreds first, then the rest: 348 is dreihundertachtundvierzig."},
+  {title: "Thousands", range: "1,000–9,999", min: 1000, max: 9999, examples: [1000, 1001, 1200, 2024, 3456, 5100, 9999], tip: "Build the number in chunks: 2,024 is zweitausendvierundzwanzig."},
+  {title: "Big numbers", range: "10,000–999,999", min: 10000, max: 999999, examples: [10000, 12000, 21000, 25034, 100000, 345678, 999999], tip: "Keep reading the thousands as one chunk: 25,034 is fünfundzwanzigtausendvierunddreißig."},
+  {title: "Millions", range: "1–999 million", min: 1000000, max: 999999999, examples: [1000000, 2000000, 12000000, 12345678, 100000000, 999999999], tip: "Million is a noun: eine Million, zwei Millionen. Continue with the remaining number after it."}
+];
+const progressKey = "deutsch-zahlen-course-v1";
+let unlockedLevel = 0;
+let currentLevel = 0;
+let roundQuestion = 0;
+let roundCorrect = 0;
+let answer = 0;
+let answered = false;
+
+function germanNumber(n) {
+  if (n < 0 || n > 999999999 || !Number.isInteger(n)) return "Please enter a whole number from 0 to 999,999,999.";
+  if (n >= 1000000) {
+    const millions = Math.floor(n / 1000000);
+    const remainder = n % 1000000;
+    return (millions === 1 ? "eine Million" : germanNumber(millions) + " Millionen") +
+      (remainder ? " " + germanNumber(remainder) : "");
+  }
+  if (n >= 1000) {
+    const thousands = Math.floor(n / 1000);
+    const remainder = n % 1000;
+    return (thousands === 1 ? "eintausend" : germanUnderThousand(thousands) + "tausend") +
+      (remainder ? germanUnderThousand(remainder) : "");
+  }
+  return germanUnderThousand(n);
+}
+
+function germanUnderThousand(n) {
+  if (n < 10) return ones[n];
+  if (n < 20) return teens[n - 10];
+  if (n < 100) {
+    if (n % 10 === 0) return tens[n];
+    return (n % 10 === 1 ? "ein" : ones[n % 10]) + "und" + tens[Math.floor(n / 10) * 10];
+  }
+  return (Math.floor(n / 100) === 1 ? "einhundert" : ones[Math.floor(n / 100)] + "hundert") +
+    (n % 100 ? germanUnderThousand(n % 100) : "");
+}
+
+function germanVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  return speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase().startsWith("de")) || null;
+}
+
+function speak(word) {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voiceStatus").textContent = "Audio playback is not supported in this browser. You can still read and learn the words.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(word);
+  const voice = germanVoice();
+  utterance.lang = voice ? voice.lang : "de-DE";
+  if (voice) utterance.voice = voice;
+  utterance.rate = Number(document.getElementById("speed").value);
+  speechSynthesis.speak(utterance);
+}
+
+function card(n) {
+  const word = germanNumber(n);
+  const el = document.createElement("div");
+  el.className = "number-card";
+  const number = document.createElement("span");
+  number.className = "num";
+  number.textContent = n.toLocaleString("de-DE");
+  number.setAttribute("aria-label", n.toLocaleString("en-US"));
+  const wordLabel = document.createElement("span");
+  wordLabel.className = "word";
+  wordLabel.textContent = word;
+  const note = document.createElement("small");
+  note.textContent = "German";
+  const button = document.createElement("button");
+  button.className = "speak";
+  button.type = "button";
+  button.textContent = "🔊 Listen";
+  button.setAttribute("aria-label", `Listen to ${word}`);
+  button.addEventListener("click", () => speak(word));
+  el.append(number, wordLabel, note, button);
+  return el;
+}
+
+function renderGrid() {
+  const grid = document.getElementById("numberGrid");
+  grid.replaceChildren();
+  const level = levels[currentLevel];
+  document.getElementById("levelTitle").textContent = `Level ${currentLevel + 1}: ${level.title} (${level.range})`;
+  document.getElementById("levelTip").textContent = level.tip;
+  level.examples.forEach(n => grid.appendChild(card(n)));
+}
+
+function renderLevels() {
+  const list = document.getElementById("levelList");
+  list.replaceChildren();
+  levels.forEach((level, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "level-button";
+    button.disabled = index > unlockedLevel;
+    button.setAttribute("aria-current", index === currentLevel ? "step" : "false");
+    button.innerHTML = `<span>Level ${index + 1}${index < unlockedLevel ? " ✓" : index > unlockedLevel ? " 🔒" : ""}</span><small>${level.title} · ${level.range}</small>`;
+    button.addEventListener("click", () => selectLevel(index));
+    list.appendChild(button);
+  });
+  const progress = document.getElementById("progressBar");
+  const completed = unlockedLevel;
+  document.getElementById("progressSummary").textContent =
+    unlockedLevel === levels.length - 1
+      ? "All levels unlocked — excellent work!"
+      : `Level ${unlockedLevel + 1} of ${levels.length} unlocked`;
+  progress.setAttribute("aria-valuenow", completed);
+  document.getElementById("progressFill").style.width = `${(completed / (levels.length - 1)) * 100}%`;
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(progressKey, JSON.stringify({unlockedLevel}));
+  } catch (error) {
+    document.getElementById("progressSummary").textContent =
+      "Progress is active for this visit, but this browser cannot save it.";
+  }
+}
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey) || "{}");
+    if (Number.isInteger(saved.unlockedLevel)) {
+      unlockedLevel = Math.max(0, Math.min(levels.length - 1, saved.unlockedLevel));
+    }
+  } catch (error) {
+    document.getElementById("progressSummary").textContent =
+      "Progress could not be loaded; you can still continue learning.";
+  }
+}
+
+function selectLevel(index) {
+  if (index < 0 || index > unlockedLevel) return;
+  currentLevel = index;
+  roundQuestion = 0;
+  roundCorrect = 0;
+  renderLevels();
+  renderGrid();
+  newQuestion();
+}
+
+document.getElementById("stop").addEventListener("click", () => {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+});
+document.getElementById("hearCustom").addEventListener("click", () => {
+  const input = document.getElementById("customNumber");
+  const n = input.valueAsNumber;
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.replaceChildren();
+  if (!Number.isInteger(n) || n < 0 || n > 999999999) {
+    result.textContent = "Enter a whole number from 0 to 999,999,999.";
+    input.focus();
+    return;
+  }
+  const label = document.createElement("span");
+  label.textContent = `Number ${n.toLocaleString("de-DE")}`;
+  label.className = "custom-number";
+  const word = document.createElement("strong");
+  word.textContent = germanNumber(n);
+  result.append(label, word);
+  speak(word.textContent);
+});
+
+function newQuestion() {
+  if (roundQuestion >= 5) {
+    roundQuestion = 0;
+    roundCorrect = 0;
+  }
+  answered = false;
+  const level = levels[currentLevel];
+  answer = Math.floor(Math.random() * (level.max - level.min + 1)) + level.min;
+  document.getElementById("question").textContent = `How do you say ${answer.toLocaleString("de-DE")} in German?`;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("roundStatus").textContent = `Question ${roundQuestion + 1} of 5 · ${roundCorrect} correct`;
+  document.getElementById("next").textContent = "Next question";
+  const choices = new Set([answer]);
+  while (choices.size < 4) {
+    const offset = Math.floor(Math.random() * 31) - 15;
+    let distractor = answer + offset;
+    if (distractor < level.min || distractor > level.max || distractor === answer) {
+      distractor = Math.floor(Math.random() * (level.max - level.min + 1)) + level.min;
+    }
+    choices.add(distractor);
+  }
+  const options = [...choices].sort(() => Math.random() - 0.5);
+  const box = document.getElementById("options");
+  box.replaceChildren();
+  options.forEach(n => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = germanNumber(n);
+    button.addEventListener("click", () => {
+      if (answered) return;
+      answered = true;
+      roundQuestion++;
+      const correct = n === answer;
+      const feedback = document.getElementById("feedback");
+      if (correct) roundCorrect++;
+      feedback.textContent = correct ? "Richtig! ✓ Correct!" : `Not quite. ${answer.toLocaleString("de-DE")} is ${germanNumber(answer)}.`;
+      feedback.style.color = correct ? "var(--green)" : "var(--red)";
+      if (roundQuestion === 5) {
+        if (roundCorrect >= 4) {
+          if (currentLevel === unlockedLevel && unlockedLevel < levels.length - 1) {
+            unlockedLevel++;
+            saveProgress();
+            feedback.textContent += ` Level passed! ${levels[unlockedLevel].title} is unlocked.`;
+          } else {
+            feedback.textContent += " Level passed!";
+          }
+          renderLevels();
+          document.getElementById("roundStatus").textContent = `Challenge complete · ${roundCorrect}/5 correct`;
+          document.getElementById("next").textContent = "Try this level again";
+        } else {
+          feedback.textContent += ` Challenge complete: ${roundCorrect}/5. Try again to unlock the next level.`;
+          document.getElementById("roundStatus").textContent = `Challenge complete · ${roundCorrect}/5 correct`;
+          document.getElementById("next").textContent = "Try again";
+        }
+      } else {
+        document.getElementById("roundStatus").textContent = `Question ${roundQuestion + 1} of 5 · ${roundCorrect} correct`;
+      }
+      box.querySelectorAll("button").forEach(option => { option.disabled = true; });
+    });
+    box.appendChild(button);
+  });
+}
+
+document.getElementById("next").addEventListener("click", newQuestion);
+function updateVoiceStatus() {
+  const status = document.getElementById("voiceStatus");
+  const voice = germanVoice();
+  status.textContent = voice
+    ? `German voice ready: ${voice.name}.`
+    : "If audio sounds wrong, enable a German voice in your device's text-to-speech settings.";
+}
+
+if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", updateVoiceStatus);
+document.getElementById("next").addEventListener("click", newQuestion);
+loadProgress();
+renderLevels();
+renderGrid();
+newQuestion();
+updateVoiceStatus();
+</script>
+</body>
+</html>
